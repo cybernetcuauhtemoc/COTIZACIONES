@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cotizador y Recibo Profesional</title>
+    <style>
+        :root {
+            --primary-color: #227acd;
+            --secondary-color: #227acd;
+            --bg-color: #f0f2f5;
+        }
+
+        body { 
+            font-family: 'Arial', sans-serif; 
+            background-color: var(--bg-color); 
+            padding: 20px 10px; /* Menos padding en móvil */
+            margin: 0;
+        }
+
+        .recibo-container { 
+            max-width: 850px; 
+            margin: auto; 
+            background: #fff; 
+            padding: 20px; /* Padding reducido para móviles */
+            border-radius: 12px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        /* HEADER RESPONSIVO */
+        .header { 
+            display: flex; 
+            flex-direction: column; /* Por defecto uno abajo del otro */
+            border-bottom: 3px solid var(--primary-color); 
+            padding-bottom: 20px; 
+            margin-bottom: 30px; 
+        }
+
+        .header h1 { margin: 10px 0; color: var(--secondary-color); font-size: 24px; }
+        .header img { max-width: 100%; height: auto; }
+
+        /* SECCIONES DE INFO RESPONSIVAS */
+        .info-section { 
+            display: grid; 
+            grid-template-columns: 1fr; /* Una columna en móvil */
+            gap: 20px; 
+            margin-bottom: 30px; 
+        }
+
+        .info-box { 
+            border: 1px solid #e1e4e8; 
+            padding: 15px; 
+            border-radius: 8px; 
+            background: #fafbfc;
+        }
+
+        .info-item { margin: 10px 0; display: flex; flex-direction: column; }
+        .info-item strong { margin-bottom: 5px; font-size: 12px; color: #666; }
+        
+        input, select { 
+            border: 1px solid #ced4da; 
+            padding: 8px; 
+            border-radius: 4px; 
+            width: 100%; 
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        /* TABLA RESPONSIVA */
+        .table-responsive { width: 100%; overflow-x: auto; } /* Scroll solo si es necesario */
+        table { width: 100%; border-collapse: collapse; margin: 25px 0; min-width: 500px; }
+        th { background: var(--secondary-color); color: #fff; padding: 10px; text-align: left; font-size: 13px; }
+        td { border-bottom: 1px solid #eee; padding: 10px; }
+
+        .input-description { font-weight: bold; margin-bottom: 5px; }
+        .input-salmon { border-left: 4px solid #ffa07a !important; background: #fffaf0; }
+
+        /* SECCIÓN TOTALES */
+        .total-section { 
+            margin-left: auto; 
+            width: 100%; /* Ancho total en móvil */
+            max-width: 300px;
+            background: #f8f9fa; 
+            padding: 20px; 
+            border-radius: 8px;
+            text-align: right;
+            box-sizing: border-box;
+        }
+
+        .total-highlight { font-size: 22px; color: var(--primary-color); font-weight: bold; }
+
+        /* FIRMAS RESPONSIVAS */
+        .footer { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 40px;
+            margin-top: 40px; 
+            text-align: center; 
+        }
+        .firma { border-top: 1px solid #333; width: 80%; margin: auto; padding-top: 10px; font-size: 13px; }
+
+        /* BOTONES */
+        .no-print { text-align: center; margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px; }
+        .btn { padding: 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; max-width: 300px; margin: auto; }
+        .btn-add { background-color: #007bff; color: white; }
+        .btn-print { background-color: var(--primary-color); color: white; }
+
+        /* --- MEDIA QUERIES PARA PANTALLAS GRANDES (PC) --- */
+        @media (min-width: 768px) {
+            body { padding: 40px 20px; }
+            .recibo-container { padding: 40px; }
+            .header { flex-direction: row; justify-content: space-between; align-items: center; }
+            .info-section { grid-template-columns: 1fr 1fr; gap: 30px; }
+            .info-item { flex-direction: row; }
+            .info-item strong { width: 100px; }
+            .footer { flex-direction: row; justify-content: space-around; }
+            .firma { width: 220px; margin: 0; }
+            .no-print { flex-direction: row; justify-content: center; }
+            .btn { width: auto; }
+        }
+
+        @media print {
+            .no-print, .btn-remove { display: none !important; }
+            body { background: white; padding: 0; }
+            .recibo-container { box-shadow: none; border: none; padding: 0; width: 100%; max-width: 100%; }
+            .info-section { grid-template-columns: 1fr 1fr; } /* Mantener 2 columnas en impresión */
+            .footer { flex-direction: row; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print">
+        <button class="btn btn-add" onclick="agregarFila()">+ Agregar Producto</button>
+        <button class="btn btn-print" onclick="window.print()">Generar PDF / Imprimir</button>
+    </div>
+
+    <div class="recibo-container">
+        <div class="header">
+            <div>
+                <img src="https://i.imgur.com/0rPCZGg.png" style="width:220px;" alt="Logo">
+                <h1 contenteditable="true">COTIZACIÓN</h1>
+            </div>
+            <div style="text-align: right;">
+                <p><strong>Folio:</strong> <input type="text" value="0001" style="width: 80px; text-align: center;"></p>
+                <p><strong>Fecha:</strong> <input type="date" id="fechaActual" style="width: 150px;"></p>
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <div class="info-box">
+                <h3>Datos del Emisor</h3>
+                <div class="info-item"><strong>Nombre:</strong> <input type="text" placeholder="Tu Negocio"></div>
+                <div class="info-item"><strong>RFC:</strong> <input type="text" placeholder="Registro Fiscal"></div>
+                <div class="info-item"><strong>Teléfono:</strong> <input type="text" placeholder="WhatsApp"></div>
+            </div>
+            
+            <div class="info-box">
+                <h3>Datos del Cliente</h3>
+                <div class="info-item"><strong>Nombre:</strong> <input type="text" value="CLIENTE"></div>
+                <div class="info-item"><strong>Dirección:</strong> <input type="text" value="Ciudad, Estado"></div>
+                <div class="info-item"><strong>Email:</strong> <input type="text" placeholder="correo@cliente.com"></div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Descripción</th>
+                        <th style="width: 60px;">Cant.</th>
+                        <th style="width: 100px;">Precio</th>
+                        <th style="width: 100px;">Total</th>
+                        <th class="no-print"></th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-body">
+                    <tr class="linea">
+                        <td>
+                            <input type="text" class="input-description" placeholder="Producto">
+                            <input type="text" class="input-salmon" placeholder="IMEI / Modelo" style="margin-top:5px;">
+                        </td>
+                        <td><input type="number" class="qty" value="1" oninput="calcular()"></td>
+                        <td><input type="number" class="price" value="0.00" step="0.01" oninput="calcular()"></td>
+                        <td class="subtotal-cell">$ 0.00</td>
+                        <td class="no-print"><button onclick="this.parentElement.parentElement.remove(); calcular();" style="color:red; border:none; background:none; cursor:pointer; font-size: 18px;">✕</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin: 20px 0;">
+            <label style="cursor:pointer; font-weight: bold; display: flex; align-items: center;">
+                <input type="checkbox" id="requiereFactura" onchange="calcular()" style="width: 20px; height: 20px; margin-right: 10px;"> Aplicar IVA (16%)
+            </label>
+        </div>
+
+        <div class="total-section">
+            <p>Subtotal: <span id="res-subtotal">$ 0.00</span></p>
+            <p id="iva-container" style="display:none; color: #666;">IVA (16%): <span id="res-iva">$ 0.00</span></p>
+            <p class="total-highlight">TOTAL: <span id="total">$ 0.00</span></p>
+        </div>
+
+        <div class="info-box" style="margin-top:20px;">
+            <h3>Método de Pago y Notas</h3>
+            <select style="margin-bottom: 10px;">
+                <option>Efectivo</option>
+                <option>Transferencia Interbancaria</option>
+                <option>Pago con Tarjeta</option>
+                <option>Depósito OXXO / Banco</option>
+            </select>
+            <textarea placeholder="Notas adicionales (Ej: Garantía de 30 días)" style="width: 100%; padding: 10px; border-radius: 4px; border: 1px solid #ced4da; font-family: Arial; resize: none; height: 60px;"></textarea>
+        </div>
+
+        <div class="footer">
+            <div class="firma"><p>Firma del Cliente</p></div>
+            <div class="firma"><p>Sello y Firma Emisor</p></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('fechaActual').valueAsDate = new Date();
+
+        function agregarFila() {
+            const tbody = document.getElementById('tabla-body');
+            const nuevaFila = document.createElement('tr');
+            nuevaFila.className = 'linea';
+            nuevaFila.innerHTML = `
+                <td>
+                    <input type="text" class="input-description" placeholder="Producto">
+                    <input type="text" class="input-salmon" placeholder="IMEI / Modelo" style="margin-top:5px;">
+                </td>
+                <td><input type="number" class="qty" value="1" oninput="calcular()"></td>
+                <td><input type="number" class="price" value="0.00" step="0.01" oninput="calcular()"></td>
+                <td class="subtotal-cell">$ 0.00</td>
+                <td class="no-print"><button onclick="this.parentElement.parentElement.remove(); calcular();" style="color:red; border:none; background:none; cursor:pointer; font-size:18px;">✕</button></td>
+            `;
+            tbody.appendChild(nuevaFila);
+        }
+
+        function calcular() {
+            let filas = document.querySelectorAll('.linea');
+            let subtotalGeneral = 0;
+            filas.forEach(fila => {
+                let cant = parseFloat(fila.querySelector('.qty').value) || 0;
+                let precio = parseFloat(fila.querySelector('.price').value) || 0;
+                let subtotalLinea = cant * precio;
+                fila.querySelector('.subtotal-cell').innerText = '$ ' + subtotalLinea.toLocaleString('es-MX', {minimumFractionDigits: 2});
+                subtotalGeneral += subtotalLinea;
+            });
+            let requiereIVA = document.getElementById('requiereFactura').checked;
+            let iva = requiereIVA ? subtotalGeneral * 0.16 : 0;
+            let total = subtotalGeneral + iva;
+            document.getElementById('res-subtotal').innerText = '$ ' + subtotalGeneral.toLocaleString('es-MX', {minimumFractionDigits: 2});
+            document.getElementById('res-iva').innerText = '$ ' + iva.toLocaleString('es-MX', {minimumFractionDigits: 2});
+            document.getElementById('total').innerText = '$ ' + total.toLocaleString('es-MX', {minimumFractionDigits: 2});
+            document.getElementById('iva-container').style.display = requiereIVA ? 'block' : 'none';
+        }
+        calcular();
+    </script>
+</body>
+</html>
